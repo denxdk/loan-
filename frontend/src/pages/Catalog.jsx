@@ -59,24 +59,34 @@ const Catalog = () => {
     fetchProducts();
   }, [searchQuery, selectedFit, selectedSort]);
 
-  const handleChatSubmit = (e) => {
+  const handleChatSubmit = async (e) => {
     e.preventDefault();
-    if (!chatInput.trim()) return;
+    if (!chatInput.trim() || isChatLoading) return;
 
     // Add user message
     const userMessage = { sender: 'user', text: chatInput };
     setChatMessages(prev => [...prev, userMessage]);
-
-    // Simple bot response logic
-    const input = chatInput.toLowerCase();
-    let botResponse = chatbotResponses.find(r => input.includes(r.trigger))?.response || 
-                      chatbotResponses.find(r => r.trigger === 'default')?.response;
-
-    setTimeout(() => {
-      setChatMessages(prev => [...prev, { sender: 'bot', text: botResponse }]);
-    }, 500);
-
     setChatInput('');
+    setIsChatLoading(true);
+
+    try {
+      // Call AI chatbot API
+      const response = await sendChatMessage(chatInput, chatSessionId);
+      
+      setTimeout(() => {
+        setChatMessages(prev => [...prev, { sender: 'bot', text: response.response }]);
+        setIsChatLoading(false);
+      }, 300);
+    } catch (error) {
+      console.error('Chat error:', error);
+      setTimeout(() => {
+        setChatMessages(prev => [...prev, { 
+          sender: 'bot', 
+          text: 'Sorry, I had trouble connecting. Please try again!' 
+        }]);
+        setIsChatLoading(false);
+      }, 300);
+    }
   };
 
   return (
