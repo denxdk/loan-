@@ -4,13 +4,31 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Zap, ShoppingBag, Search, Menu, User, Crown } from 'lucide-react';
-import { products } from '../mock';
+import { getProducts } from '../services/api';
 
 const Home = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [timeLeft, setTimeLeft] = useState({ hours: 2, minutes: 12, seconds: 35 });
   const [showMembership, setShowMembership] = useState(false);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch featured products from API
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts({ featured: true });
+        setFeaturedProducts(data.products.slice(0, 4));
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   useEffect(() => {
     // Flash sale countdown
@@ -52,8 +70,6 @@ const Home = () => {
       navigate(`/catalog?search=${encodeURIComponent(searchQuery)}`);
     }
   };
-
-  const featuredProducts = products.filter(p => p.featured).slice(0, 4);
 
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #030303 0%, #07080a 100%)' }}>
@@ -187,28 +203,40 @@ const Home = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredProducts.map(product => (
-            <div 
-              key={product.id}
-              onClick={() => navigate(`/catalog`)}
-              className="rounded-xl p-4 cursor-pointer transition-all hover:scale-105 hover:shadow-2xl"
-              style={{ background: 'linear-gradient(180deg, #0b0b0b, #071018)' }}>
-              <div className="rounded-lg overflow-hidden mb-3" style={{ height: '280px' }}>
-                <img 
-                  src={product.image} 
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform hover:scale-110"
-                />
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="rounded-xl p-4 animate-pulse" style={{ background: 'linear-gradient(180deg, #0b0b0b, #071018)' }}>
+                <div className="bg-white/10 rounded-lg h-[280px] mb-3"></div>
+                <div className="bg-white/10 h-4 rounded mb-2"></div>
+                <div className="bg-white/10 h-6 rounded w-20"></div>
               </div>
-              <div className="font-bold mb-1" style={{ color: '#e8f7ff' }}>{product.name}</div>
-              <div className="font-bold text-lg" style={{ color: '#00d2ff' }}>₹{product.price.toLocaleString()}</div>
-              <Badge className="mt-2" variant="outline" style={{ borderColor: '#7fd2ff', color: '#7fd2ff' }}>
-                {product.category}
-              </Badge>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredProducts.map(product => (
+              <div 
+                key={product.id}
+                onClick={() => navigate(`/catalog`)}
+                className="rounded-xl p-4 cursor-pointer transition-all hover:scale-105 hover:shadow-2xl"
+                style={{ background: 'linear-gradient(180deg, #0b0b0b, #071018)' }}>
+                <div className="rounded-lg overflow-hidden mb-3" style={{ height: '280px' }}>
+                  <img 
+                    src={product.image} 
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-transform hover:scale-110"
+                  />
+                </div>
+                <div className="font-bold mb-1" style={{ color: '#e8f7ff' }}>{product.name}</div>
+                <div className="font-bold text-lg" style={{ color: '#00d2ff' }}>₹{product.price.toLocaleString()}</div>
+                <Badge className="mt-2" variant="outline" style={{ borderColor: '#7fd2ff', color: '#7fd2ff' }}>
+                  {product.category}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Footer */}
