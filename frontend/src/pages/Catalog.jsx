@@ -4,7 +4,19 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Search, Filter, X, ShoppingBag, User, MessageCircle, Crown } from 'lucide-react';
-import { products, filters, sortOptions, chatbotResponses } from '../mock';
+import { getProducts, sendChatMessage } from '../services/api';
+
+const filters = [
+  { id: 'oversized', label: 'Oversized', category: 'fit' },
+  { id: 'regular', label: 'Regular', category: 'fit' },
+  { id: 'slim', label: 'Slim', category: 'fit' },
+];
+
+const sortOptions = [
+  { id: 'price-low', label: 'Price: Low → High' },
+  { id: 'price-high', label: 'Price: High → Low' },
+  { id: 'featured', label: 'Featured' },
+];
 
 const Catalog = () => {
   const navigate = useNavigate();
