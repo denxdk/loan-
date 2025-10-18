@@ -184,10 +184,21 @@ const Catalog = () => {
 
         {/* Products Grid */}
         <div className="mb-4" style={{ color: '#7fd2ff' }}>
-          Showing {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
+          {loading ? 'Loading products...' : `Showing ${products.length} product${products.length !== 1 ? 's' : ''}`}
         </div>
 
-        {filteredProducts.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+              <div key={i} className="rounded-xl p-4 animate-pulse" style={{ background: 'linear-gradient(180deg, #0b0b0b, #071018)' }}>
+                <div className="bg-white/10 rounded-lg h-[280px] mb-3"></div>
+                <div className="bg-white/10 h-4 rounded mb-2 w-3/4"></div>
+                <div className="bg-white/10 h-3 rounded mb-2"></div>
+                <div className="bg-white/10 h-6 rounded w-20"></div>
+              </div>
+            ))}
+          </div>
+        ) : products.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🔍</div>
             <h3 className="text-xl font-bold mb-2" style={{ color: '#ffffff' }}>No products found</h3>
