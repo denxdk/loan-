@@ -31,40 +31,32 @@ const Catalog = () => {
     { sender: 'bot', text: 'Welcome to ZEUS STORE! How can I help you dominate your style today?' }
   ]);
   const [chatInput, setChatInput] = useState('');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [chatSessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+  const [isChatLoading, setIsChatLoading] = useState(false);
 
-  const filteredProducts = useMemo(() => {
-    let result = [...products];
+  // Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const params = {};
+        if (searchQuery) params.search = searchQuery;
+        if (selectedFit) params.category = selectedFit;
+        if (selectedSort) params.sort = selectedSort;
 
-    // Search filter
-    if (searchQuery) {
-      result = result.filter(p => 
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.category.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
+        const data = await getProducts(params);
+        setProducts(data.products || []);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // Fit filter
-    if (selectedFit) {
-      result = result.filter(p => p.category.toLowerCase() === selectedFit.toLowerCase());
-    }
-
-    // Sorting
-    switch(selectedSort) {
-      case 'price-low':
-        result.sort((a, b) => a.price - b.price);
-        break;
-      case 'price-high':
-        result.sort((a, b) => b.price - a.price);
-        break;
-      case 'featured':
-        result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-        break;
-      default:
-        break;
-    }
-
-    return result;
+    fetchProducts();
   }, [searchQuery, selectedFit, selectedSort]);
 
   const handleChatSubmit = (e) => {
