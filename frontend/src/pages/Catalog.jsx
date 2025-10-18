@@ -212,7 +212,7 @@ const Catalog = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map(product => (
+            {products.map(product => (
               <div 
                 key={product.id}
                 className="rounded-xl p-4 cursor-pointer transition-all hover:scale-105 hover:shadow-2xl group"
